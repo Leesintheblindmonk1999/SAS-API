@@ -2,6 +2,8 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23917127.svg)](https://doi.org/10.5281/zenodo.23917127)
 [![Tribunal v1.4.2](https://img.shields.io/badge/Tribunal-v1.4.2-purple)](https://github.com/Leesintheblindmonk1999/SAS-API)
+[![15 modules](https://img.shields.io/badge/Modules-15-blue)](https://github.com/Leesintheblindmonk1999/SAS-API)
+[![21/21 limitations closed](https://img.shields.io/badge/Limitations-21/21-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![R3.1 Guard](https://img.shields.io/badge/R3.1_Guard-F1_0.833-orange)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![R3.2 Topological](https://img.shields.io/badge/R3.2_Topological-7%2F7_tests-brightgreen)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![R3.3 Drift](https://img.shields.io/badge/R3.3_Drift-Break_point-yellow)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
@@ -29,7 +31,7 @@
 [![False Positives](https://img.shields.io/badge/FP-22_of_20%2C768_controls-informational)](https://doi.org/10.5281/zenodo.23917127)
 [![OTS Proof](https://img.shields.io/badge/OpenTimestamps-proof-blueviolet)](docs/benchmark_complete_20260429_172647.json.ots)
 
-**SAS — Symbiotic Autoprotection System** is an open-source structural coherence auditing system. It classifies (source, response) text pairs into **3 structural zones** using the **SAS Multimetric Tribunal v1.4.2**: 14 detection modules with cascading multiplicative penalty, including 7 R3 extension modules (R3.1–R3.7), structural fingerprint gate (κP=0.4039), adversarial validation (10/10), and evaluation across 9 domains.
+**SAS — Symbiotic Autoprotection System** is an open-source structural coherence auditing system. It classifies (source, response) text pairs into **3 structural zones** using the **SAS Multimetric Tribunal v1.4.2**: 15 detection modules with cascading multiplicative penalty, including 8 R3 extension modules (R3.1–R3.8), structural fingerprint gate (κP=0.4039), adversarial validation (10/10), evaluation across 9 domains including code (CodeHalu, Halogen Code), and all 21 known limitations closed.
 
 > **Production status:** v1.4.2 — The multimetric tribunal is the current core engine. The legacy pipeline (TDA + NIG + E9–E12) remains available at `/v1/diff` for backward compatibility and reproducibility of published benchmarks. New integrations should use `/v2/audit`.
 
@@ -87,7 +89,7 @@ sas demo-audit "The Eiffel Tower is in Paris, France." "The Eiffel Tower is in B
 
 ## SAS Multimetric Tribunal v1.4.2
 
-The **SAS Multimetric Tribunal** is the core classification engine. It evaluates (source, response) pairs through **14 detection modules** with cascading multiplicative penalty, producing an **Invariant Similarity Index (ISI)** that determines the structural zone, plus a structural fingerprint gate (κP = 0.4039) for paraphrase rescue.
+The **SAS Multimetric Tribunal** is the core classification engine. It evaluates (source, response) pairs through **15 detection modules** with cascading multiplicative penalty, producing an **Invariant Similarity Index (ISI)** that determines the structural zone, plus a structural fingerprint gate (κP = 0.4039) for paraphrase rescue.
 
 Core implementation: [core/tribunal_multimetrico.py](core/tribunal_multimetrico.py)
 
@@ -98,7 +100,7 @@ ISI_HARD  = min(lexical_baseline, source_target_guard, cre_isi)
 ISI_FINAL = ISI_HARD × Π(penalties from fired modules) + R3.2 additive adjustment
 ```
 
-### 14 Detection Modules
+### 15 Detection Modules
 
 | # | Module | Function | Weight |
 |---|--------|----------|--------|
@@ -116,6 +118,7 @@ ISI_FINAL = ISI_HARD × Π(penalties from fired modules) + R3.2 additive adjustm
 | 12 | `r3_5_kolmogorov` | Kolmogorov complexity ratio (zlib) | 0.04 |
 | 13 | `r3_6_surprisal` | Surprisal analysis (token-level) | 0.04 |
 | 14 | `r3_7_numeric` | Numeric consistency (neighbor-trap + fabricated-number detection) | 0.04 |
+| 15 | `r3_8_logical` | Logical reasoning (contradiction, causal inversion, temporal inconsistency, circular reasoning) | 0.55 |
 
 ### R3.1 Differential Guard
 

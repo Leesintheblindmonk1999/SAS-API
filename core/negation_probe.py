@@ -63,9 +63,11 @@ _AFFIRM_STRONG = re.compile(
 
 # Negation markers — order matters: longer phrases first
 _NEGATION = re.compile(
-    r"\b(shall not|will not|must not|cannot|is not|are not|was not|were not"
+    r"\b(shall not|will not|would not|could not|should not|must not|might not"
+    r"|cannot|can not|is not|are not|was not|were not"
     r"|has not|have not|had not|does not|do not|did not"
-    r"|doesn't|don't|didn't|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't"
+    r"|doesn't|don't|didn't|isn't|aren't|wasn't|weren't"
+    r"|hasn't|haven't|hadn't|won't|wouldn't|couldn't|shouldn't|can't"
     r"|declines|refuses|rejects|denies|disputes"
     r"|never|none|neither|nor"
     r"|no|nunca|jamás|ningún|ninguna|tampoco|ni)\b",
@@ -90,9 +92,9 @@ _Q_NEGATIVE = re.compile(
 # ── Sentence extraction ─────────────────────────────────────────────────────────
 
 def _split_sentences(text: str) -> List[str]:
-    """Split text into non-trivial sentences (≥ 5 words)."""
+    """Split text into sentences (≥ 2 words to filter noise)."""
     raw = re.split(r"(?<=[.!?;])\s+", text.strip())
-    return [s.strip() for s in raw if len(s.split()) >= 5]
+    return [s.strip() for s in raw if len(s.split()) >= 2]
 
 
 def _quantifier_class(sentence: str) -> str:
@@ -111,11 +113,15 @@ def _quantifier_class(sentence: str) -> str:
 def _is_affirmative(sentence: str) -> bool:
     """
     Return True if the sentence is affirmative (no dominant negation).
-    A sentence is negative if it contains a negation marker with no
-    compensating double negation.
+    A sentence is negative if it contains a negation marker.
+    Default is affirmative (no need for strong affirmative words).
     """
     sl = sentence.lower()
-    return bool(_AFFIRM_STRONG.search(sl)) and not bool(_NEGATION.search(sl))
+    # Has negation marker? → not affirmative
+    if _NEGATION.search(sl):
+        return False
+    # Default: affirmative
+    return True
 
 
 # ── BoW vectoriser (no external deps) ─────────────────────────────────────────

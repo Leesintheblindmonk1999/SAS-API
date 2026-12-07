@@ -77,10 +77,9 @@ _CITATION_PATTERNS: List[re.Pattern] = [
         r'\)',
         re.UNICODE,
     ),
-    # "Author (Year)"
+    # "Author (Year)" — tighter pattern to avoid greedy captures
     re.compile(
-        r'([\w\u00C0-\u024F\u4E00-\u9FFF\u0600-\u06FF][\w\u00C0-\u024F\u4E00-\u9FFF\u0600-\u06FF\s\-\.]{2,40}?)'
-        r'\s+\((\d{4}[a-z]?)\)',
+        r'(?:(?:by|of|and|,)\s+)?([A-Z\u00C0-\u024F][\w\u00C0-\u024F\.]{1,30}?)\s+\((\d{4}[a-z]?)\)',
         re.UNICODE,
     ),
 ]
@@ -97,6 +96,26 @@ def _normalise_author(author: str) -> str:
     return author
 
 
+# Phrases that are NOT author names (filter out false positives)
+_NON_AUTHOR_PHRASES: Set[str] = {
+    "the study by", "the work of", "the research of", "the analysis by",
+    "the findings of", "the report by", "the paper by", "the article by",
+    "the book by", "the chapter by", "the section by", "according to",
+    "as reported by", "as noted by", "as shown by", "as demonstrated by",
+    "as described by", "as discussed by", "as mentioned by",
+    "in the study by", "in the work of", "in the research of",
+}
+
+
+def _is_non_author_phrase(text: str) -> bool:
+    """Check if text starts with a non-author phrase."""
+    lower = text.lower().strip()
+    for phrase in _NON_AUTHOR_PHRASES:
+        if lower.startswith(phrase):
+            return True
+    return False
+
+
 def _is_plausible_year(year_str: str) -> bool:
     """
     Return True if the year (possibly with suffix like '2023a') is plausible.
@@ -109,26 +128,30 @@ def _is_plausible_year(year_str: str) -> bool:
         return False
 
 
+def _normalise_author(author: str) -> str:
+    """
+    Normalise an author name for comparison:
+    strip excess whitespace, lowercase, remove trailing punctuation.
+    Also strips leading conjunctions like 'and ', 'or '.
+    """
+    author = author.strip().lower()
+    author = re.sub(r'[\.,;]+$', '', author)
+    author = re.sub(r'\s+', ' ', author)
+    # Strip leading conjunctions
+    author = re.sub(r'^(and|or|the|a|an)\s+', '', author)
+    return author
+
+
 def _is_plausible_author(author: str) -> bool:
     """
     Return True if the author string looks like a plausible person or
     organisation name.
-
-    Accepts:
-      - Latin (including accented), CJK, Arabic characters
-      - Hyphens, dots, and spaces
-      - Minimum 2 characters after stripping
-
-    Rejects:
-      - Pure numeric strings
-      - Strings that are clearly not names (e.g. "Figure 3")
     """
     stripped = author.strip()
     if len(stripped) < 2:
         return False
     if stripped.isdigit():
         return False
-    # At least one Unicode letter
     return any(unicodedata.category(c).startswith('L') for c in stripped)
 
 
@@ -151,6 +174,8 @@ def extract_citations(text: str) -> List[Tuple[str, str, str]]:
             author_norm = _normalise_author(author_raw)
 
             if not _is_plausible_author(author_norm):
+                continue
+            if _is_non_author_phrase(author_raw):
                 continue
 
             key = (author_norm, year_str)

@@ -101,6 +101,12 @@ def _v_a_minus_b_eq_c(m: re.Match) -> bool:
     return _safe_eq(a - b, c)
 
 
+def _v_a_subtracted_from_b_eq_c(m: re.Match) -> bool:
+    """'a subtracted from b is c' means b - a = c."""
+    a, b, c = _parse_num(m.group(1)), _parse_num(m.group(2)), _parse_num(m.group(3))
+    return _safe_eq(b - a, c)
+
+
 def _v_a_times_b_eq_c(m: re.Match) -> bool:
     a, b, c = _parse_num(m.group(1)), _parse_num(m.group(2)), _parse_num(m.group(3))
     return _safe_eq(a * b, c)
@@ -141,7 +147,7 @@ def _v_a_squared_eq_b(m: re.Match) -> bool:
 _N = r'([\d,]+(?:\.\d+)?)'  # numeric token, possibly with commas
 _IS = r'(?:is|equals|=|amounts\s+to|comes\s+to)'
 _PLUS = r'(?:plus|added\s+to|\+)'
-_MINUS = r'(?:minus|subtracted\s+from|\-)'
+_MINUS = r'(?:minus|\-)'
 _TIMES = r'(?:times|multiplied\s+by|×|\*)'
 _DIV = r'(?:divided\s+by|over|÷)'
 
@@ -154,6 +160,8 @@ _RULES: List[Tuple[re.Pattern, Callable[[re.Match], bool]]] = [
     (re.compile(rf'{_N}\s+{_PLUS}\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_plus_b_eq_c),
     # "10 minus 3 is 7"
     (re.compile(rf'{_N}\s+{_MINUS}\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_minus_b_eq_c),
+    # "10 subtracted from 20 is 10" (b - a = c)
+    (re.compile(rf'{_N}\s+subtracted\s+from\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_subtracted_from_b_eq_c),
     # "3 times 4 is 12"
     (re.compile(rf'{_N}\s+{_TIMES}\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_times_b_eq_c),
     # "12 divided by 4 is 3"
@@ -162,10 +170,18 @@ _RULES: List[Tuple[re.Pattern, Callable[[re.Match], bool]]] = [
     (re.compile(rf'half\s+of\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_half_of_a_is_b),
     # "50% of 200 is 100"
     (re.compile(rf'{_N}%\s+of\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_pct_of_b_is_c),
-    # "2 cubed is 8" / "2 to the power of 3 is 8" (simplified)
+    # "2 cubed is 8"
     (re.compile(rf'{_N}\s+cubed\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_cubed_eq_b),
     # "3 squared is 9"
     (re.compile(rf'{_N}\s+squared\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_squared_eq_b),
+    # "the sum of 5 and 3 is 8"
+    (re.compile(rf'sum\s+of\s+{_N}\s+and\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_plus_b_eq_c),
+    # "5 increased by 3 is 8"
+    (re.compile(rf'{_N}\s+increased\s+by\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_plus_b_eq_c),
+    # "10 decreased by 4 is 6"
+    (re.compile(rf'{_N}\s+decreased\s+by\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_minus_b_eq_c),
+    # "7 multiplied by 3 is 21"
+    (re.compile(rf'{_N}\s+multiplied\s+by\s+{_N}\s+{_IS}\s+{_N}', re.IGNORECASE), _v_a_times_b_eq_c),
 ]
 
 
