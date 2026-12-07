@@ -11,6 +11,7 @@
 [![R3.5 Kolmogorov](https://img.shields.io/badge/R3.5_Kolmogorov-zlib-yellow)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![R3.6 Surprisal](https://img.shields.io/badge/R3.6_Surprisal-Token--level-yellow)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![R3.7 Numeric](https://img.shields.io/badge/R3.7_Numeric-Consistency-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
+[![R3.8 Logical](https://img.shields.io/badge/R3.8_Logical-Reasoning-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![kC Threshold](https://img.shields.io/badge/kC_Threshold-abstentions_58%E2%86%921-blue)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![Hash Chain](https://img.shields.io/badge/Hash_Chain-Bitcoin_anchored-blueviolet)](hash_chain/README.md)
 [![R0 Audit](https://img.shields.io/badge/R0%20Audit-Zenodo%2020647532-blueviolet)](https://zenodo.org/records/20647532)
@@ -265,6 +266,8 @@ Localizes hallucination at the token level by computing per-token self-informati
 | r3_4_entropy | 69.12% | 0.00% | +69.12% |
 | r3_5_kolmogorov | 98.34% | 0.00% | +98.34% |
 | r3_6_surprisal | 54.48% | 0.00% | +54.48% |
+| r3_7_numeric | 15.20% | 0.00% | +15.20% |
+| r3_8_logical | 4.50% | 0.00% | +4.50% |
 
 **Latency:** ~6 ms/pair (HaluEval), ~20 ms/pair (MedHallu, longer texts). Single CPU, AMD Ryzen 5 5600X, Python 3.13.
 
@@ -281,7 +284,7 @@ Localizes hallucination at the token level by computing per-token self-informati
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/v2/audit` | API Key | Full multimetric tribunal analysis (13 modules: 7 core + R3.1–R3.6) |
+| `POST` | `/v2/audit` | API Key | Full multimetric tribunal analysis (15 modules: 7 core + R3.1–R3.8) |
 
 ### Legacy (v1 — Backward Compatible)
 
@@ -346,7 +349,7 @@ Hosted Free plan: **50 requests/day**, no credit card.
 
 | Client | Package | Runtime | Status |
 |---|---|---|---|
-| **sas-multimetric-tribunal** (core engine) | [GitHub](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal) | Python 3.10+ | **v1.4.1** — 13 modules (7 core + R3.1–R3.6) + fingerprint gate |
+| **sas-multimetric-tribunal** (core engine) | [GitHub](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal) | Python 3.10+ | **v1.4.2** — 15 modules (7 core + R3.1–R3.8) + fingerprint gate |
 | Python CLI / client | [`sas-client`](https://pypi.org/project/sas-client/) | Python 3.10+ | Published on PyPI |
 | Node.js / TypeScript SDK | [`sas-audit-client`](https://www.npmjs.com/package/sas-audit-client) | Node.js 18+ | Published on npm |
 
@@ -429,28 +432,28 @@ Source text A + Response text B
 
 ---
 
-## Forensic Hash Chain (v1.4.1)
+## Forensic Hash Chain (v1.4.2)
 
 The entire SAS-API system is protected by a **6-level nested SHA-256 hash chain**, anchored to Bitcoin via OpenTimestamps.
 
 | Level | File | Description |
 |-------|------|-------------|
-| L1 | `hashes_individuales.txt` | SHA-256 of every `.py` file (121 files) |
-| L2 | `core_modules_concatenated` | SHA-256 of the 12 tribunal modules concatenated |
+| L1 | `hashes_individuales.txt` | SHA-256 of every `.py` file (128 files) |
+| L2 | `core_modules_concatenated` | SHA-256 of the 13 core modules concatenated |
 | L3 | `app/main.py` | SHA-256 of the API entry point |
 | L4 | `requirements.txt` | SHA-256 of dependencies |
 | L5 | `docker-compose.yml` | SHA-256 of deployment config |
 | L6 | `chain.txt` (self-hash) | SHA-256 of the chain itself |
 
-**Current values (v1.4.1, post-fingerprint-gate + identity guards):**
+**Current values (v1.4.2, with R3.8 logical reasoning):**
 
 ```
-L1: c7d459b413b5c7039d8370a9b254a6aa9726bc08d3ed2a4f2c58c767f8d7d295
-L2: 48e3ca12407f8f2e6432daefe77340cee2b3de4d38adb8ea5ab5871e60a2171b
+L1: a3b0b004c40bcc4053426f750dc7972c8941987cbbaf0030f48bbedced2ad287
+L2: 22217fb7e252c043f64c4928765e48e88765687bf9638b20376f88cfee8cc6da
 L3: b6290c5b49c35305d39ce8cfd689b6d377e091e85eccecaa385610f9a1ea36ce
 L4: 3f0fe473610f461e052876bb46b9f7ae51cd0d3da08b206de07dbc3f5468cf87
 L5: 748ed05910c1a6ccb12b985c1b1b115e9e9077e25b6732439c3c4ce8ceaed478
-L6: f585716abcbeac79b93033637b8f55a00efb690a2a7039a2ce3d7fee0833ecff
+L6: d902ac52180e8a432e99ca672b9ecdf0bfc580c949c7eccbb524d76288533efe
 ```
 
 **Verification:**
@@ -563,7 +566,7 @@ SAS is open source under **GPL-3.0 + Durante Invariance License**. The following
 | **SAS On-Premise License** | Private deployment in customer infrastructure. Commercial license, implementation support, internal integration. | **From USD 15,000/year** |
 | **Technical Pilot** | Initial audit, guided integration, technical report, and validation on customer-specific cases. | **USD 1,500–3,000 one-time payment** |
 
-> **Enterprise & On-Premise:** The multimetric tribunal is complete and deployed as `sas-multimetric-tribunal` v1.4.1 (13 modules + fingerprint gate). SLA-backed commitments are available.
+> **Enterprise & On-Premise:** The multimetric tribunal is complete and deployed as `sas-multimetric-tribunal` v1.4.2 (15 modules + fingerprint gate). SLA-backed commitments are available.
 
 📧 **Commercial inquiries:** [duranteg2@gmail.com](mailto:duranteg2@gmail.com)
 
@@ -573,7 +576,7 @@ SAS is open source under **GPL-3.0 + Durante Invariance License**. The following
 
 ### Production
 
-- **[sas-multimetric-tribunal](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)** — Core classification engine v1.4.1 with R3.1–R3.6 (13 modules, 3-zone structural classification) + fingerprint gate
+- **[sas-multimetric-tribunal](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)** — Core classification engine v1.4.2 with R3.1–R3.8 (15 modules, 3-zone structural classification) + fingerprint gate
 - **[SAS-API](https://github.com/Leesintheblindmonk1999/SAS-API)** — This repository: hosted API service
 - **[sas-landing](https://leesintheblindmonk1999.github.io/sas-landing/)** — Interactive landing page with live demo
 - **[sas-client](https://pypi.org/project/sas-client/)** — Python SDK / CLI
