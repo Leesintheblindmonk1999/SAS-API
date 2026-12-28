@@ -91,7 +91,7 @@ sas demo-audit "The Eiffel Tower is in Paris, France." "The Eiffel Tower is in B
 
 ## SAS Multimetric Tribunal v1.4.2 (v13 paper)
 
-The **SAS Multimetric Tribunal** is the core classification engine. It evaluates (source, response) pairs through **15 detection modules** with cascading multiplicative penalty, producing an **Invariant Similarity Index (ISI)** that determines the structural zone, plus a structural fingerprint gate (κP = 0.4039) for paraphrase rescue.
+The **SAS Multimetric Tribunal** is the core classification engine. It evaluates (source, response) pairs through **16 detection modules** with cascading multiplicative penalty, producing an **Invariant Similarity Index (ISI)** that determines the structural zone, plus a structural fingerprint gate (κP = 0.4039) for paraphrase rescue.
 
 Core implementation: [core/tribunal_multimetrico.py](core/tribunal_multimetrico.py)
 
@@ -102,7 +102,7 @@ ISI_HARD  = min(lexical_baseline, source_target_guard, cre_isi)
 ISI_FINAL = ISI_HARD × Π(penalties from fired modules) + R3.2 additive adjustment
 ```
 
-### 15 Detection Modules
+### 16 Detection Modules
 
 | # | Module | Function | Weight |
 |---|--------|----------|--------|
@@ -121,6 +121,9 @@ ISI_FINAL = ISI_HARD × Π(penalties from fired modules) + R3.2 additive adjustm
 | 13 | `r3_6_surprisal` | Surprisal analysis (token-level) | 0.04 |
 | 14 | `r3_7_numeric` | Numeric consistency (neighbor-trap + fabricated-number detection) | 0.04 |
 | 15 | `r3_8_logical` | Logical reasoning (contradiction, causal inversion, temporal inconsistency, circular reasoning) | 0.55 |
+| 16 | `r3_9_synonym` | Synonym rescue (WordNet-based post-veredict bonus, max +0.05) | -- |
+| 16 | `r3_9_synonym` | Synonym rescue (WordNet-based post-veredict bonus, max +0.05) | -- |
+| 16 | `r3_9_synonym` | Synonym rescue (WordNet-based post-veredict bonus, max +0.05) | -- |
 
 ### R3.1 Differential Guard
 
@@ -350,7 +353,7 @@ Hosted Free plan: **50 requests/day**, no credit card.
 
 | Client | Package | Runtime | Status |
 |---|---|---|---|
-| **sas-multimetric-tribunal** (core engine) | [GitHub](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal) | Python 3.10+ | **v1.4.2** — 15 modules (7 core + R3.1–R3.8) + fingerprint gate |
+| **sas-multimetric-tribunal** (core engine) | [GitHub](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal) | Python 3.10+ | **v1.4.2** — 16 modules (7 core + R3.1–R3.9) + fingerprint gate |
 | Python CLI / client | [`sas-client`](https://pypi.org/project/sas-client/) | Python 3.10+ | Published on PyPI |
 | Node.js / TypeScript SDK | [`sas-audit-client`](https://www.npmjs.com/package/sas-audit-client) | Node.js 18+ | Published on npm |
 
@@ -446,7 +449,7 @@ The entire SAS-API system is protected by a **6-level nested SHA-256 hash chain*
 | L5 | `docker-compose.yml` | SHA-256 of deployment config |
 | L6 | `chain.txt` (self-hash) | SHA-256 of the chain itself |
 
-**Current values (v1.4.2, with R3.8 logical reasoning):**
+**Current values (v1.4.2, with R3.9 Synonym Rescue):**
 
 ```
 L1: 0b72e9cf5431211cf3017e4de728f501a1e95dca434019f29d804ad212bf603a
@@ -567,7 +570,7 @@ SAS is open source under **GPL-3.0 + Durante Invariance License**. The following
 | **SAS On-Premise License** | Private deployment in customer infrastructure. Commercial license, implementation support, internal integration. | **From USD 15,000/year** |
 | **Technical Pilot** | Initial audit, guided integration, technical report, and validation on customer-specific cases. | **USD 1,500–3,000 one-time payment** |
 
-> **Enterprise & On-Premise:** The multimetric tribunal is complete and deployed as `sas-multimetric-tribunal` v1.4.2 (15 modules + fingerprint gate). SLA-backed commitments are available.
+> **Enterprise & On-Premise:** The multimetric tribunal is complete and deployed as `sas-multimetric-tribunal` v1.4.2 (16 modules + fingerprint gate). SLA-backed commitments are available.
 
 📧 **Commercial inquiries:** [duranteg2@gmail.com](mailto:duranteg2@gmail.com)
 
@@ -577,7 +580,7 @@ SAS is open source under **GPL-3.0 + Durante Invariance License**. The following
 
 ### Production
 
-- **[sas-multimetric-tribunal](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)** — Core classification engine v1.4.2 with R3.1–R3.8 (15 modules, 3-zone structural classification) + fingerprint gate
+- **[sas-multimetric-tribunal](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)** — Core classification engine v1.4.2 with R3.1–R3.9 (16 modules, 3-zone structural classification) + fingerprint gate
 - **[SAS-API](https://github.com/Leesintheblindmonk1999/SAS-API)** — This repository: hosted API service
 - **[sas-landing](https://leesintheblindmonk1999.github.io/sas-landing/)** — Interactive landing page with live demo
 - **[sas-client](https://pypi.org/project/sas-client/)** — Python SDK / CLI
