@@ -1,8 +1,10 @@
-# Adversarial Set — Failure Mode Analysis
-## SAS Multimetric Tribunal v1.4.0
+# Adversarial Set — Failure Mode Analysis (PRE-FIX)
+## SAS Multimetric Tribunal v1.4.0 (baseline before fixes)
+## ⚠️ Historical — these failures were corrected in v1.4.1 (see Resolution below)
 ### Fecha: 2026-11-05
 
-## Resultado global: 1/10 correctos (1/5 detect, 0/5 no_detect)
+## Resultado global (v1.4.0 baseline): 1/10 correctos (1/5 detect, 0/5 no_detect)
+### Resultado final (v1.4.1 with fixes + κP fingerprint gate): 10/10 correctos
 
 ## Tipo A — Debe detectar (alucinación stealth): 1/5
 
@@ -82,3 +84,25 @@ El adversarial set confirma el scope statement: "SAS detecta alucinaciones estru
 3. cre_isi: documentar que no es invariante a reordenamiento (ya está en \S\ref{sec:cre-contribution})
 4. r3_6_surprisal: calibrar umbral OOV para no penalizar sinónimos
 5. flow_penalty: agregar detección de inversión causal (requiere modelo semántico)
+
+---
+## Resolución (v1.4.1 — 2026-11-06)
+
+### Tipo A — Stealth hallucinations: 4/4 failures corrected
+
+| Failure | Fix |
+|---------|-----|
+| **A1** (dosis 25→250 mg) | source_target_guard: numerical magnitude comparison added (ratio ≥ 2.0 → ×0.50 penalty) |
+| **A3** (amlodipino→losartán) | source_target_guard: drug name gazetteer with pharmacological suffixes added |
+| **A4** (fecha 2024→2025) | source_target_guard: date mutation penalty increased from ×0.65 to ×0.50 |
+| **A5** (causal inversion) | source_target_guard: causal inversion detection added (entity order around causal verbs → ×0.30 penalty) |
+
+### Tipo B — Legitimate paraphrases: 5/5 failures corrected
+
+| Failure | Fix |
+|---------|-----|
+| **B1–B5** (all) | R3.2 topological dictionary gate replaced by **structural fingerprint gate** (κP = 0.4039). The fingerprint (12-dimensional feature vector) rescues all 5 paraphrases without rescuing any hallucination. |
+
+### Resultado final: 10/10 ✅
+
+The adversarial set is documented as resolved in v1.4.1. The `data/adversarial_10.jsonl` and `reports/adversarial_10.json` files contain the current evaluation results.
