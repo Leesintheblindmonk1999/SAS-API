@@ -1,5 +1,5 @@
 """
-app/models/tribunal.py — SAS Multimetric Tribunal v1.3.0
+app/models/tribunal.py — SAS Multimetric Tribunal v1.4.2
 ═══════════════════════════════════════════════════════════════════════════════
 Request/Response models for /v2/audit endpoint.
 

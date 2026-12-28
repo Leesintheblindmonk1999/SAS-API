@@ -1,5 +1,5 @@
 """
-app/main.py - SAS - Symbiotic Autoprotection System v1.1.0
+app/main.py - SAS - Symbiotic Autoprotection System v1.4.2
 FastAPI application entry point.
 
 kappa_D = 0.56 - Durante Constant - TAD EX-2026-18792778

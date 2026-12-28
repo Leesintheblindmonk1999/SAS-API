@@ -204,7 +204,7 @@ Typical fields:
   "status": "operational",
   "kappa_d": 0.56,
   "author": "Gonzalo Emir Durante",
-  "protocol": "SAS v1.1.0 - Omni-Scanner ...",
+  "protocol": "SAS v1.4.2 - Multimetric Tribunal",
   "registry": "TAD EX-2026-18792778",
   "license": "GPL-3.0 + Durante Invariance License v1.0"
 }

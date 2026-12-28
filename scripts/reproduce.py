@@ -13,8 +13,8 @@ Output:
     reports/full_report_quick.json   # quick report (--quick mode)
 
 What this script does:
-  1. Loads 4 datasets (30,790 pairs total)
-  2. Runs tribunal (13 modules) on all pairs
+  1. Loads 11 domains (35,613 pairs total)
+  2. Runs tribunal (16 modules) on all pairs
   3. Runs structural fingerprint on 1,000 or 10,000 records
   4. Runs adversarial set (10 cases)
   5. Runs ablation (13 iterations, --full only)
@@ -484,7 +484,7 @@ def print_summary(results: Dict[str, Any]):
 
     # Public datasets
     if "public_datasets" in results:
-        print("\n[1] PUBLIC DATASETS (30,790 pairs)")
+        print("\n[1] PUBLIC DATASETS (35,613 pairs, 11 domains)")
         print(f"{'Dataset':<20s} {'Pairs':>7s} {'Prec':>7s} {'Recall':>7s} {'F1':>7s} {'Acc':>7s} {'FP':>5s}")
         print("-" * 60)
         total_tp = total_fp = total_fn = total_tn = 0

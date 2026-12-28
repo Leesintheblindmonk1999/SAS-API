@@ -1,7 +1,7 @@
 """
-app/routers/tribunal.py — SAS Multimetric Tribunal v1.1.0
+app/routers/tribunal.py — SAS Multimetric Tribunal v1.4.2
 ═══════════════════════════════════════════════════════════════════════════════
-/v2/audit endpoint — Full multimetric tribunal analysis.
+/v2/audit endpoint — Full multimetric tribunal analysis (16 modules).
 
 Registry: TAD EX-2026-18792778
 Author: Gonzalo Emir Durante — Project Manifold 0.56

@@ -388,7 +388,7 @@ async def public_demo_audit_help() -> DemoHelpResponse:
         expected_signal={
             "kappa_d": float(getattr(settings, "kappa_d", 0.56)),
             "note": (
-                "The public demo uses the SAS Multimetric Tribunal (13 modules). "
+                "The public demo uses the SAS Multimetric Tribunal (16 modules). "
                 "Use /v2/audit with an API key for the full response."
             ),
         },
@@ -413,7 +413,7 @@ async def public_demo_audit_help() -> DemoHelpResponse:
     tags=["Public"],
     summary="Public SAS demo audit - no API key required",
     description=(
-        "Public demo of the SAS Multimetric Tribunal (13 modules). "
+        "Public demo of the SAS Multimetric Tribunal (16 modules). "
         "Source = reference text. Response = text to audit. "
         "No API key required. Full text is not stored. "
         f"Max {PUBLIC_DEMO_MAX_CHARS} chars per field. "

@@ -84,7 +84,7 @@ evidencias = {ev.nombre for ev in v.todas_las_evidencias}
 for m in modulos_esperados:
     check(m in evidencias, f"Module present: {m}")
 
-check(len(evidencias) >= 15, f"At least 15 modules firing ({len(evidencias)})")
+check(len(evidencias) >= 16, f"At least 16 modules firing ({len(evidencias)})")
 
 # ── 5. Determinism ─────────────────────────────────────────────────────
 print("\n─── 5. Determinism ───")

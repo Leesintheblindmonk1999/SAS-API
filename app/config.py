@@ -1,5 +1,5 @@
 """
-app/config.py - SAS - Symbiotic Autoprotection System v1.1.0
+app/config.py - SAS - Symbiotic Autoprotection System v1.4.2
 Autor: Gonzalo Emir Durante - TAD EX-2026-18792778
 
 Centralized configuration for the FastAPI service.
