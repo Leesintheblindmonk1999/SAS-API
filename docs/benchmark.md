@@ -7,7 +7,7 @@ This document summarizes the current SAS benchmark artifacts, interpretation, an
 **Paper:** Qeios DOI `10.32388/T420IV` — SAS v13
 **Regulatory:** Zenodo DOI `10.5281/zenodo.23917127`
 **Standard:** Zenodo DOI `10.5281/zenodo.19702379`
-**Hash chain (L6):** `b41f4f00906709e16fd1b31db48cdb0919cfae43de759fc0cc58355ae752e033`
+**Hash chain (L6):** `d2ac1fa7247641b59ef6be74a694b9a003537ea2f95f4992dc4b559b4429b4b6`
 
 ---
 
