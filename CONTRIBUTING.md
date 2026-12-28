@@ -61,14 +61,14 @@ git push origin feature/amazing-feature
 ## Development Setup
 
 ```bash
-git clone https://github.com/Leesintheblindmonk1999/SAS.git
-cd SAS
+git clone https://github.com/Leesintheblindmonk1999/SAS-API.git
+cd SAS-API
 
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 
 pip install -r requirements.txt
-uvicorn src.api.main:app --reload
+uvicorn app.main:app --reload
 ```
 
 ## Code Style
@@ -94,7 +94,7 @@ pytest
 Run a specific test file:
 
 ```bash
-pytest tests/test_detector.py
+pytest tests/
 ```
 
 Run the benchmark:
@@ -105,13 +105,13 @@ python tests/benchmark_runner.py
 
 ## SAS Multimetric Tribunal
 
-This repository now includes the **SAS Multimetric Tribunal v1.1.0** at `/v2/audit`.
+This repository now includes the **SAS Multimetric Tribunal v1.4.2** at `/v2/audit`.
 
-The tribunal classifies (source, response) pairs into 3 structural zones using 7 detection modules with cascading multiplicative penalty, plus an optional R3.1 Differential Guard.
+The tribunal classifies (source, response) pairs into **3 structural zones** using **16 detection modules** (7 core + R3.1–R3.9) with cascading multiplicative penalty, structural fingerprint gate (κP = 0.4039), and post-cascade synonym rescue (R3.9).
 
 Full repository: [https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 
-**Paper:** DOI 10.32388/T420IV (Qeios) — Round 5, Minor Revisions
+**Paper:** DOI 10.32388/T420IV (Qeios) — v13, cross-benchmark N1 audit, 22/22 limitations closed
 
 ## Core Integrity Rules
 
@@ -119,8 +119,9 @@ When contributing to SAS, do not change the following without explicit discussio
 
 - `κD = 0.56` (coherence threshold)
 - `κR = 0.15` (collapse threshold)
+- `κ_P = 0.4039` (fingerprint rescue threshold)
 - ISI scoring semantics
-- Tribunal module weights (lexical 0.35, stg 0.25, flow 0.12, negation 0.08, cre 0.12, arithmetic 0.04, reference 0.04)
+- Tribunal module weights (lexical 0.35, stg 0.25, flow 0.12, negation 0.08, cre 0.12, arithmetic 0.04, reference 0.04, r3 modules 0.04–0.12)
 - TDA core behavior
 - NIG behavior
 - E9-E12 penalty semantics
