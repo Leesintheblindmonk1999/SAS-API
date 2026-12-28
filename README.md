@@ -474,15 +474,15 @@ The entire SAS-API system is protected by a **6-level nested SHA-256 hash chain*
 | L5 | `docker-compose.yml` | SHA-256 of deployment config |
 | L6 | `chain.txt` (self-hash) | SHA-256 of the chain itself |
 
-**Current values (v1.4.2, with R3.9 Synonym Rescue):**
+**Current values (v1.4.2, with R3.9 Synonym Rescue, rebuilt 2026-12-28):**
 
 ```
-L1: 0b72e9cf5431211cf3017e4de728f501a1e95dca434019f29d804ad212bf603a
-L2: 362565681377829a80e0b1ff2a91ebb54db2b10dbc8b2ccafd34b80b5b7885c1
+L1: da3010dd153d8ad798fef115c021527b325eb868f42f4ef5d24e847d596c184e
+L2: fa18c44f570baacc876f7b45ecf85069ebcc818a150648cc4b6442a4d4a4169c
 L3: b6290c5b49c35305d39ce8cfd689b6d377e091e85eccecaa385610f9a1ea36ce
 L4: 3f0fe473610f461e052876bb46b9f7ae51cd0d3da08b206de07dbc3f5468cf87
 L5: 748ed05910c1a6ccb12b985c1b1b115e9e9077e25b6732439c3c4ce8ceaed478
-L6: b41f4f00906709e16fd1b31db48cdb0919cfae43de759fc0cc58355ae752e033
+L6: d2ac1fa7247641b59ef6be74a694b9a003537ea2f95f4992dc4b559b4429b4b6
 ```
 
 **Verification:**
