@@ -3,7 +3,7 @@ build_hash_chain.py — Construye la cadena de hashes anidada del SAS-API
 ======================================================================
 Niveles:
   L1: SHA-256 de cada archivo .py individual
-  L2: SHA-256 de la concatenación de los 8 módulos del tribunal
+  L2: SHA-256 de la concatenación de los 16 módulos del tribunal
   L3: SHA-256 de app/main.py (entry point)
   L4: SHA-256 de requirements.txt
   L5: SHA-256 de docker-compose.yml
@@ -16,7 +16,7 @@ import hashlib
 import os
 
 BASE = r"C:\Users\conno\Downloads\SAS-Semántico\repo\SAS-API"
-OUT = r"C:\Users\conno\Downloads\SAS-Semántico\hash_chain"
+OUT = os.path.join(BASE, "hash_chain")
 
 os.makedirs(OUT, exist_ok=True)
 
@@ -59,7 +59,7 @@ l1 = sha256_file(indiv_path)
 lines.append(f"{l1}  hashes_individuales.txt")
 print(f"L1 (all {len(py_files)} .py files): {l1}")
 
-# ── Level 2: core modules concatenated (12 modules) ───────────────────
+# ── Level 2: core modules concatenated (16 modules) ───────────────────
 core_modules = [
     "core/tribunal_multimetrico.py",
     "core/r3_1_differential.py",
@@ -69,6 +69,8 @@ core_modules = [
     "core/r3_5_kolmogorov.py",
     "core/r3_6_surprisal.py",
     "core/r3_7_numeric_consistency.py",
+    "core/r3_8_logical_reasoning.py",
+    "core/r3_9_synonym.py",
     "core/negation_probe.py",
     "core/flow_coherence.py",
     "core/ricci_enhanced_cre.py",

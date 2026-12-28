@@ -1,8 +1,8 @@
 # SAS Architecture Overview
 
-This document describes the high-level architecture of **SAS - Symbiotic Autoprotection System**.
+This document describes the high-level architecture of **SAS - Symbiotic Autoprotection System v1.4.2**.
 
-SAS is an API-based framework for structural coherence auditing and hallucination signal detection in generative AI outputs.
+SAS is an API-based framework for structural coherence auditing and hallucination signal detection in generative AI outputs, powered by the **SAS Multimetric Tribunal** — a 16-module cascading classifier (7 core + R3.1–R3.9) with structural fingerprint gate (κP = 0.4039).
 
 ---
 
@@ -18,28 +18,39 @@ SAS is an API-based framework for structural coherence auditing and hallucinatio
 ┌─────────────────────────────────────────────────────────────┐
 │ FastAPI Gateway                                              │
 │                                                             │
-│  /health     /v1/audit     /v1/diff     /v1/chat            │
+│  /health  /v2/audit  /v1/diff  /v1/batch  /public/demo     │
 │                                                             │
 │ Middleware: Auth → Rate Limit → CORS → Security Headers     │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ Core Detection Engine                                        │
+│ SAS Multimetric Tribunal v1.4.2 (16 modules)                 │
 │                                                             │
-│  quick_diff / detector pipeline                              │
-│                                                             │
-│  ┌──────────────┐  ┌──────────────┐  ┌───────────────────┐  │
-│  │ TDA / ISI    │  │ NIG          │  │ E9-E12 Modules     │  │
-│  │ Homology     │  │ Numerical    │  │ Contradiction,     │  │
-│  │ Structure    │  │ Integrity    │  │ Temporal, Topic    │  │
-│  └──────────────┘  └──────────────┘  └───────────────────┘  │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ 7 Core Modules                                        │   │
+│  │ lexical_baseline · source_target_guard · flow_penalty │   │
+│  │ negation_penalty · cre_isi · arithmetic · reference   │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                              │                               │
+│                              ▼                               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ 9 R3 Extension Modules                               │   │
+│  │ R3.1 Guard · R3.2 Topological · R3.3 Drift           │   │
+│  │ R3.4 Entropy · R3.5 Kolmogorov · R3.6 Surprisal     │   │
+│  │ R3.7 Numeric · R3.8 Logical · R3.9 Synonym           │   │
+│  └──────────────────────────────────────────────────────┘   │
+│                              │                               │
+│                              ▼                               │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │ Post-Cascade: κP Fingerprint Gate + R3.2 additive    │   │
+│  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │ Response                                                     │
-│ { isi, verdict, confidence, evidence, fired_modules }        │
+│ { isi, verdict, zone, fired_modules, evidence, latency }     │
 └─────────────────────────────────────────────────────────────┘
 ```
 

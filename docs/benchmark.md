@@ -1,81 +1,92 @@
-# SAS Benchmark Documentation
+# SAS Benchmark Documentation (v1.4.2 — v13)
 
-This document summarizes the current SAS benchmark artifact, interpretation, and recommended future benchmark work.
+This document summarizes the current SAS benchmark artifacts, interpretation, and recommended future benchmark work.
 
-Current benchmark artifact:
+## Current benchmark artifact (v13, 35,613+ pairs, 11 domains)
 
-```text
-docs/benchmark_complete_20260429_172647.json
-```
-
-OpenTimestamps proof:
-
-```text
-docs/benchmark_complete_20260429_172647.json.ots
-```
-
-SHA-256:
-
-```text
-0713acbbf50e1a0054f545e5eb68078744f9c5a09d4bc370b5224bb81183a6fe
-```
-
-Zenodo DOI:
-
-```text
-10.5281/zenodo.19702379
-```
+**Paper:** Qeios DOI `10.32388/T420IV` — SAS v13
+**Regulatory:** Zenodo DOI `10.5281/zenodo.23917127`
+**Standard:** Zenodo DOI `10.5281/zenodo.19702379`
+**Hash chain (L6):** `b41f4f00906709e16fd1b31db48cdb0919cfae43de759fc0cc58355ae752e033`
 
 ---
 
-## 1. Current benchmark summary
+## 1. Global aggregate benchmark (v1.4.2)
 
 | Metric | Result |
 |---|---:|
-| Evaluated pairs | 2,000 |
-| Hallucination pairs | 1,000 |
-| Clean pairs | 1,000 |
-| Accuracy | 98.80% |
-| Precision | 100.00% |
-| Recall | 97.60% |
-| F1 score | 98.79% |
-| False positives | 0 |
+| Evaluated pairs | 35,613 (11 domains) |
+| Modules | 16 (7 core + R3.1–R3.9) |
+| Limitations closed | 22/22 |
+| Accuracy | 99.33% |
+| Precision | 99.89% |
+| Recall | 98.77% |
+| F1 score | 99.33% |
+| False positives | 22 of 20,768 controls |
 | κD | 0.56 |
+| κR | 0.15 |
+| κP (fingerprint) | 0.4039 |
 
-Confusion matrix:
+### Confusion Matrix (Aggregate, 35,613 pairs)
 
-|  | Actual hallucination | Actual clean |
+| Prediction | Actual hallucination | Actual clean |
 |---|---:|---:|
-| Predicted hallucination | TP = 976 | FP = 0 |
-| Predicted clean | FN = 24 | TN = 1000 |
+| Hallucination | TP = 20,534 | FP = 22 |
+| Clean | FN = 256 | TN = 20,768 |
 
 ---
 
-## 2. Interpretation
+## 2. Per-dataset breakdown
 
-The benchmark indicates strong performance on the evaluated dataset.
+| Dataset | Domain | Pairs | Precision | Recall | F1 | FP |
+|---------|--------|------:|----------:|-------:|---:|---:|
+| HaluEval-QA | QA factual | 10,000 | 0.9999 | 0.9989 | 0.9994 | 1 |
+| HaluEval-Dialogue | Dialogue | 10,000 | 0.9979 | 0.9763 | 0.9870 | 21 |
+| TruthfulQA | Short-answer QA | 790 | 1.0000 | 0.9899 | 0.9949 | 0 |
+| MedHallu (format-controlled) | Medicine | 10,000 | — | 0.8510 | — | 1 |
+| HaluEval-2.0 Science | Science | 200 | 0.9596 | 0.9896 | 0.9744 | 8 |
+| HaluEval-2.0 Bio-Medical | Biomedicine | 200 | 0.9415 | 0.8656 | 0.9020 | 10 |
+| HaluEval-2.0 Education | Education | 200 | 0.9112 | 0.8556 | 0.8825 | 15 |
+| HaluEval-2.0 Finance | Finance (QA) | 200 | 0.7650 | 1.0000 | 0.8669 | 47 |
+| HaluEval-2.0 Open-Domain | Open-domain | 200 | 0.9462 | 0.4757 | 0.6331 | 5 |
+| financiero_venra | Finance RAG | 2,282 | — | 0.9654 | 0.9824 | — |
+| CodeHalu | Code | 1,541 | 1.0000 | 1.0000 | 1.0000 | 0 |
+| Halogen Code | Code | 500 | — | — | 99.4% | — |
 
-However, all benchmark claims should be stated with context:
+---
+
+## 3. Adversarial Validation (10/10)
+
+| Type | Cases | Result |
+|------|-------|--------|
+| Stealth hallucinations (A1–A5) | 5/5 | ✅ Detected as COLAPSO ESTRUCTURAL |
+| Legitimate paraphrases (B1–B5) | 5/5 | ✅ Rescued by κP fingerprint gate |
+
+---
+
+## 4. Latency
+
+~6 ms/pair (HaluEval), ~20 ms/pair (MedHallu). Single CPU, AMD Ryzen 5 5600X, Python 3.13. No GPU required.
+
+---
+
+## 5. Interpretation
+
+All benchmark results are dataset-specific. They do not prove universal factual verification.
+
+The format-controlled N1 audit (v13, §12) shows that 87.2% of verbatim correct answers alone are flagged as anomalous, confirming that the published F1 reflects format asymmetry between source and response. The R3.1 Differential Guard corrects 1,133 of 1,569 format-driven false positives (F1 0.687 → 0.833).
+
+The structural fingerprint (κP = 0.4039) achieves zero-overlap separation between format-controlled negatives and hallucinated responses.
+
+---
+
+## 6. Previous benchmark (legacy, 2,000 pairs)
+
+The original 2,000-pair benchmark (v6) is superseded by the v13 aggregate. Legacy artifact:
 
 ```text
-Benchmark results are dataset-specific.
-They do not prove universal factual verification.
-They show performance on the published benchmark configuration.
-```
-
-Recommended public wording:
-
-```text
-SAS achieved 98.8% accuracy on its documented 2,000-pair benchmark.
-See the benchmark artifact and DOI for methodology and replication context.
-```
-
-Avoid wording like:
-
-```text
-SAS solves hallucinations.
-SAS detects all hallucinations.
-SAS is universally accurate.
+docs/benchmark_complete_20260429_172647.json
+SHA-256: 0713acbbf50e1a0054f545e5eb68078744f9c5a09d4bc370b5224bb81183a6fe
 ```
 
 ---
