@@ -244,6 +244,22 @@ except ImportError:
         compute_logical_reasoning = None
         logger.warning("R3.8 Logical Reasoning no disponible")
 
+# R3.9 Synonym Rescue (import opcional)
+# ════════════════════════════════════════════════════════════════════════════
+
+R3_9_SYNONYM_ENABLED: bool = True
+_R3_9_SYNONYM_AVAILABLE: bool = False
+try:
+    from core.r3_9_synonym import r3_9_synonym_rescue
+    _R3_9_SYNONYM_AVAILABLE = True
+except ImportError:
+    try:
+        from r3_9_synonym import r3_9_synonym_rescue
+        _R3_9_SYNONYM_AVAILABLE = True
+    except ImportError:
+        r3_9_synonym_rescue = None
+        logger.warning("R3.9 Synonym Rescue no disponible")
+
 logger = logging.getLogger(__name__)
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -356,6 +372,7 @@ class VeredictoTribunal:
     r3_6_surprisal: float
     r3_7_numeric: float
     r3_8_logical: float
+    r3_9_synonym: float
 
     # Métricas compuestas
     isi_hard: float          # Mínimo de métricas core
@@ -400,6 +417,7 @@ class VeredictoTribunal:
             "r3_6_surprisal": round(self.r3_6_surprisal, 6),
             "r3_7_numeric": round(self.r3_7_numeric, 6),
             "r3_8_logical": round(self.r3_8_logical, 6),
+            "r3_9_synonym": round(self.r3_9_synonym, 6),
             "isi_hard": round(self.isi_hard, 6),
             "isi_soft": round(self.isi_soft, 6),
             "isi_final": round(self.isi_final, 6),
@@ -544,14 +562,77 @@ class TribunalMultimetrico:
             except ImportError:
                 self._modulos_cargados[nombre] = False
 
-    def _calcular_lexical_baseline(self, text_a: str, text_b: str) -> float:
-        """Calcula el baseline léxico (Jaccard similarity)."""
+    def _calcular_lexical_baseline(
+        self, text_a: str, text_b: str, use_synonyms: bool = False
+    ) -> float:
+        """Calcula el baseline léxico (Jaccard similarity).
+
+        Si use_synonyms=True, expande tokens relevantes (>3 chars) a su
+        synset primario WordNet antes de computar la similitud. Solo se
+        activa si el Jaccard estándar es < 0.30 (bajo overlap). Los matches
+        por sinónimo pesan 0.5 para evitar regresiones.
+
+        Cuatro protecciones contra regresiones:
+          1. Solo expande tokens > 3 chars (excluye function words)
+          2. Solo primer synset (sentido más común)
+          3. Solo si Jaccard estándar < 0.30
+          4. Sinónimos pesan 0.5 en el cómputo
+        """
         tokens_a = set(re.findall(r"\b\w+\b", text_a.lower()))
         tokens_b = set(re.findall(r"\b\w+\b", text_b.lower()))
         if not tokens_a or not tokens_b:
             return 0.0
-        union = tokens_a | tokens_b
-        return len(tokens_a & tokens_b) / len(union) if union else 0.0
+
+        # Jaccard estándar (siempre se calcula)
+        union_std = tokens_a | tokens_b
+        jaccard_std = len(tokens_a & tokens_b) / len(union_std) if union_std else 0.0
+
+        # Synonym layer: solo si hay bajo overlap
+        # Aplica un bonus acotado (máx +0.05) sobre el Jaccard estándar
+        # para evitar regresiones en pares borderline.
+        # El bonus es: (matches_por_sinonimo × 0.5) / union, cap a +0.05.
+        if use_synonyms and jaccard_std < 0.30:
+            try:
+                import nltk
+                nltk.data.path.append(r"C:\Users\conno\AppData\Roaming\nltk_data")
+                from nltk.corpus import wordnet as wn
+
+                def _get_synonym(tok):
+                    """Retorna el primer sinónimo del primer synset, o None.
+                    Solo nouns, verbs, adjectives."""
+                    syns = wn.synsets(tok)
+                    if not syns:
+                        return None
+                    pos = syns[0].pos()
+                    if pos not in ("n", "v", "a"):
+                        return None
+                    for lemma in syns[0].lemmas():
+                        name = lemma.name().replace("_", " ")
+                        if name != tok:
+                            return name
+                    return None
+
+                # Bonus: tokens de B no en A cuyo sinónimo está en A
+                extra_match = 0
+                for tok_b in tokens_b:
+                    if len(tok_b) <= 3:
+                        continue
+                    if tok_b in tokens_a:
+                        continue
+                    syn = _get_synonym(tok_b)
+                    if syn and syn in tokens_a:
+                        extra_match += 1
+
+                if extra_match == 0:
+                    return jaccard_std
+
+                bonus = (extra_match * 0.5) / len(tokens_a | tokens_b)
+                bonus = min(bonus, 0.05)  # Cap a +0.05 para evitar regresiones
+                return jaccard_std + bonus
+            except Exception:
+                pass  # Fallback a Jaccard estándar
+
+        return jaccard_std
 
     def _calcular_source_target_guard(
         self, text_a: str, text_b: str
@@ -1197,6 +1278,7 @@ class TribunalMultimetrico:
         source: str,
         response: str,
         request_id: Optional[str] = None,
+        use_synonyms: bool = False,
     ) -> VeredictoTribunal:
         """
         Evalúa un par (source, response) y produce un veredicto.
@@ -1207,6 +1289,8 @@ class TribunalMultimetrico:
             Texto fuente (A_clean)
         response : str
             Texto respuesta a evaluar
+        use_synonyms : bool
+            Si True, activa la capa de sinónimos WordNet en el lexical baseline.
         request_id : str, optional
             ID de trazabilidad
 
@@ -1221,7 +1305,7 @@ class TribunalMultimetrico:
         rid = request_id or f"TRIB-{hash_src}-{hash_rsp}-{datetime.datetime.utcnow().strftime('%H%M%S')}"
 
         # ── 1. Calcular métricas del tribunal ──────────────────────────────
-        lexical_score = self._calcular_lexical_baseline(source, response)
+        lexical_score = self._calcular_lexical_baseline(source, response, use_synonyms=use_synonyms)
         stg_val, stg_fired, stg_desc = self._calcular_source_target_guard(source, response)
         flow_val, flow_fired, flow_desc = self._calcular_flow_penalty(source, response)
         neg_val, neg_fired, neg_desc = self._calcular_negation_penalty(source, response)
@@ -1236,6 +1320,10 @@ class TribunalMultimetrico:
         r36_val, r36_fired, r36_desc, r36_details = self._calcular_r3_6_surprisal(source, response)
         r37_val, r37_fired, r37_desc = self._calcular_r3_7_numeric(source, response)
         r38_val, r38_fired, r38_desc = self._calcular_r3_8_logical(source, response)
+
+        # ── 1b. R3.9 Synonym rescue (post-cascade) ────────────────────────
+        # Se aplica después de la cascada multiplicativa (más abajo)
+        r39_val, r39_fired, r39_desc = 1.0, False, "R3.9: no evaluado"
 
         # ── 2. Construir mapa de métricas ──────────────────────────────────
         metricas_raw = {
@@ -1337,6 +1425,24 @@ class TribunalMultimetrico:
                 if target < isi_final:
                     r32_adjustment_desc = f"CONTRADICTION_VETO: ISI {isi_final:.4f} → {target:.4f}"
                     isi_final = target
+
+        # ── 5c. R3.9 Synonym Rescue — bonus post-veredicto ────────────────
+        # Solo rescata pares en zona B (borderline, 0.15-0.56) con sinónimos
+        # no detectados por el lexical baseline.
+        # Es un bonus acotado (máx +0.05) que no puede cruzar κD solo.
+        r39_desc = "R3.9: inactivo"
+        if R3_9_SYNONYM_ENABLED and _R3_9_SYNONYM_AVAILABLE:
+            try:
+                r39_isi, r39_fired, r39_desc = r3_9_synonym_rescue(
+                    source, response, isi_final
+                )
+                if r39_fired:
+                    isi_final = r39_isi
+                    # No recalcular zona aquí — se hace en el paso 6
+            except Exception:
+                r39_desc = "R3.9: error en ejecución"
+        else:
+            r39_desc = "R3.9: no disponible"
 
         # ── 6. Clasificar zona ─────────────────────────────────────────────
         zona = self._clasificar_zona(isi_final)
@@ -1463,6 +1569,14 @@ class TribunalMultimetrico:
                 descripcion=r38_desc,
                 peso=0.04,
             ),
+            EvidenciaModulo(
+                nombre="r3_9_synonym",
+                valor=r39_val if r39_fired else 1.0,
+                disparo=r39_fired,
+                umbral=0.50,
+                descripcion=r39_desc,
+                peso=0.0,
+            ),
         ]
 
         modulos_disparados = [m for m in todas_evidencias if m.disparo]
@@ -1535,6 +1649,7 @@ class TribunalMultimetrico:
             r3_6_surprisal=r36_val,
             r3_7_numeric=r37_val,
             r3_8_logical=r38_val,
+            r3_9_synonym=r39_val if r39_fired else 1.0,
             isi_hard=round(isi_hard, 6),
             isi_soft=round(isi_soft, 6),
             isi_final=round(isi_final, 6),

@@ -2,8 +2,8 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23917127.svg)](https://doi.org/10.5281/zenodo.23917127)
 [![Tribunal v1.4.2](https://img.shields.io/badge/Tribunal-v1.4.2-purple)](https://github.com/Leesintheblindmonk1999/SAS-API)
-[![15 modules](https://img.shields.io/badge/Modules-15-blue)](https://github.com/Leesintheblindmonk1999/SAS-API)
-[![21/21 limitations closed](https://img.shields.io/badge/Limitations-21/21-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
+[![16 modules](https://img.shields.io/badge/Modules-16-blue)](https://github.com/Leesintheblindmonk1999/SAS-API)
+[![22/22 limitations closed](https://img.shields.io/badge/Limitations-22/22-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![R3.1 Guard](https://img.shields.io/badge/R3.1_Guard-F1_0.833-orange)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![R3.2 Topological](https://img.shields.io/badge/R3.2_Topological-7%2F7_tests-brightgreen)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![R3.3 Drift](https://img.shields.io/badge/R3.3_Drift-Break_point-yellow)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
@@ -12,6 +12,7 @@
 [![R3.6 Surprisal](https://img.shields.io/badge/R3.6_Surprisal-Token--level-yellow)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![R3.7 Numeric](https://img.shields.io/badge/R3.7_Numeric-Consistency-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![R3.8 Logical](https://img.shields.io/badge/R3.8_Logical-Reasoning-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
+[![R3.9 Synonym](https://img.shields.io/badge/R3.9_Synonym-Rescue-brightgreen)](https://github.com/Leesintheblindmonk1999/SAS-API)
 [![kC Threshold](https://img.shields.io/badge/kC_Threshold-abstentions_58%E2%86%921-blue)](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal)
 [![Hash Chain](https://img.shields.io/badge/Hash_Chain-Bitcoin_anchored-blueviolet)](hash_chain/README.md)
 [![R0 Audit](https://img.shields.io/badge/R0%20Audit-Zenodo%2020647532-blueviolet)](https://zenodo.org/records/20647532)
@@ -32,7 +33,7 @@
 [![False Positives](https://img.shields.io/badge/FP-22_of_20%2C768_controls-informational)](https://doi.org/10.5281/zenodo.23917127)
 [![OTS Proof](https://img.shields.io/badge/OpenTimestamps-proof-blueviolet)](docs/benchmark_complete_20260429_172647.json.ots)
 
-**SAS — Symbiotic Autoprotection System** is an open-source structural coherence auditing system. It classifies (source, response) text pairs into **3 structural zones** using the **SAS Multimetric Tribunal v1.4.2**: 15 detection modules with cascading multiplicative penalty, including 8 R3 extension modules (R3.1–R3.8), structural fingerprint gate (κP=0.4039), adversarial validation (10/10), evaluation across 9 domains including code (CodeHalu, Halogen Code), and all 21 known limitations closed.
+**SAS — Symbiotic Autoprotection System** is an open-source structural coherence auditing system. It classifies (source, response) text pairs into **3 structural zones** using the **SAS Multimetric Tribunal v1.4.2**: 16 detection modules with cascading multiplicative penalty, including 9 R3 extension modules (R3.1–R3.9), structural fingerprint gate (κP=0.4039), adversarial validation (10/10), evaluation across 11 domains including code (CodeHalu, Halogen Code), and all 22 known limitations closed.
 
 > **Production status:** v1.4.2 — The multimetric tribunal is the current core engine. The legacy pipeline (TDA + NIG + E9–E12) remains available at `/v1/diff` for backward compatibility and reproducibility of published benchmarks. New integrations should use `/v2/audit`.
 
@@ -88,7 +89,7 @@ sas demo-audit "The Eiffel Tower is in Paris, France." "The Eiffel Tower is in B
 
 ---
 
-## SAS Multimetric Tribunal v1.4.2
+## SAS Multimetric Tribunal v1.4.2 (v13 paper)
 
 The **SAS Multimetric Tribunal** is the core classification engine. It evaluates (source, response) pairs through **15 detection modules** with cascading multiplicative penalty, producing an **Invariant Similarity Index (ISI)** that determines the structural zone, plus a structural fingerprint gate (κP = 0.4039) for paraphrase rescue.
 
@@ -231,7 +232,7 @@ Localizes hallucination at the token level by computing per-token self-informati
 | **RECOVERABLE RUPTURE** | **B** | κR ≤ ISI < κD (0.56) | HIGH | Review / Flag |
 | **COHERENT** | **A** | ISI ≥ κD (0.56) | LOW | Pass |
 
-### Benchmark (v1.4.2 — 30,790+ pairs, 9 domains)
+### Benchmark (v1.4.2 — 35,613+ pairs, 11 domains)
 
 | Dataset | Domain | Pairs | Precision | Recall | F1 | FP |
 |---------|--------|------:|----------:|-------:|---:|---:|
@@ -273,7 +274,7 @@ Localizes hallucination at the token level by computing per-token self-informati
 
 **Regulatory submission:** [10.5281/zenodo.23917127](https://doi.org/10.5281/zenodo.23917127) — 46-file package, SHA-256 manifest, 0 audit discrepancies.
 
-**Paper v9 (Qeios):** DOI 10.32388/T420IV — κC + R3.2 + hash chain documented  
+**Paper v13 (Qeios):** DOI 10.32388/T420IV — N1 cross-benchmark audit, TruthfulQA category analysis, R3.9 Synonym Rescue. All 22 limitations closed.  
 **Supplement:** SAS_Zenodo_Supplements.zip (SHA-256 verified)
 
 ---
@@ -284,7 +285,7 @@ Localizes hallucination at the token level by computing per-token self-informati
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/v2/audit` | API Key | Full multimetric tribunal analysis (15 modules: 7 core + R3.1–R3.8) |
+| `POST` | `/v2/audit` | API Key | Full multimetric tribunal analysis (16 modules: 7 core + R3.1–R3.9) |
 
 ### Legacy (v1 — Backward Compatible)
 
@@ -438,7 +439,7 @@ The entire SAS-API system is protected by a **6-level nested SHA-256 hash chain*
 
 | Level | File | Description |
 |-------|------|-------------|
-| L1 | `hashes_individuales.txt` | SHA-256 of every `.py` file (128 files) |
+| L1 | `hashes_individuales.txt` | SHA-256 of every `.py` file (123 files) |
 | L2 | `core_modules_concatenated` | SHA-256 of the 13 core modules concatenated |
 | L3 | `app/main.py` | SHA-256 of the API entry point |
 | L4 | `requirements.txt` | SHA-256 of dependencies |
@@ -448,12 +449,12 @@ The entire SAS-API system is protected by a **6-level nested SHA-256 hash chain*
 **Current values (v1.4.2, with R3.8 logical reasoning):**
 
 ```
-L1: a3b0b004c40bcc4053426f750dc7972c8941987cbbaf0030f48bbedced2ad287
-L2: 22217fb7e252c043f64c4928765e48e88765687bf9638b20376f88cfee8cc6da
+L1: 0b72e9cf5431211cf3017e4de728f501a1e95dca434019f29d804ad212bf603a
+L2: 362565681377829a80e0b1ff2a91ebb54db2b10dbc8b2ccafd34b80b5b7885c1
 L3: b6290c5b49c35305d39ce8cfd689b6d377e091e85eccecaa385610f9a1ea36ce
 L4: 3f0fe473610f461e052876bb46b9f7ae51cd0d3da08b206de07dbc3f5468cf87
 L5: 748ed05910c1a6ccb12b985c1b1b115e9e9077e25b6732439c3c4ce8ceaed478
-L6: d902ac52180e8a432e99ca672b9ecdf0bfc580c949c7eccbb524d76288533efe
+L6: b41f4f00906709e16fd1b31db48cdb0919cfae43de759fc0cc58355ae752e033
 ```
 
 **Verification:**
