@@ -26,7 +26,7 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](requirements.txt)
 [![License](https://img.shields.io/badge/license-GPL--3.0%20%2B%20Durante%20Invariance-blue)](LICENSE.md)
 [![Status](https://img.shields.io/badge/status-production%20v1.4.2-brightgreen)](#scope-and-limitations)
-[![Benchmark](https://img.shields.io/badge/30%2C790%2B_pairs-9_domains-brightgreen)](https://doi.org/10.5281/zenodo.23917127)
+[![Benchmark](https://img.shields.io/badge/35%2C613%2B_pairs-11_domains-brightgreen)](https://doi.org/10.5281/zenodo.23917127)
 [![F1](https://img.shields.io/badge/F1-0.9933-success)](https://doi.org/10.5281/zenodo.23917127)
 [![Precision](https://img.shields.io/badge/Precision-0.9989-success)](https://doi.org/10.5281/zenodo.23917127)
 [![Recall](https://img.shields.io/badge/Recall-0.9877-success)](https://doi.org/10.5281/zenodo.23917127)
@@ -122,8 +122,6 @@ ISI_FINAL = ISI_HARD × Π(penalties from fired modules) + R3.2 additive adjustm
 | 14 | `r3_7_numeric` | Numeric consistency (neighbor-trap + fabricated-number detection) | 0.04 |
 | 15 | `r3_8_logical` | Logical reasoning (contradiction, causal inversion, temporal inconsistency, circular reasoning) | 0.55 |
 | 16 | `r3_9_synonym` | Synonym rescue (WordNet-based post-veredict bonus, max +0.05) | -- |
-| 16 | `r3_9_synonym` | Synonym rescue (WordNet-based post-veredict bonus, max +0.05) | -- |
-| 16 | `r3_9_synonym` | Synonym rescue (WordNet-based post-veredict bonus, max +0.05) | -- |
 
 ### R3.1 Differential Guard
 
@@ -203,6 +201,17 @@ Approximates Kolmogorov complexity via zlib LZ77 compression. C(source) / C(resp
 
 ### R3.6 Surprisal Analysis
 
+Localizes hallucination at the token level by computing per-token self-information using a character n-gram language model built from the source.
+
+| Component | Function |
+|-----------|----------|
+| **N-gram LM** | 3-gram to 6-gram model from source |
+| **Per-token surprisal** | I(token) = −log₂ P(token | context) |
+| **Threshold** | > 8 bits → marked anomalous |
+| **Aggregate** | > 15% anomalous tokens → penalty |
+
+**Penalty:** 0.55 when anomalous. ~50 µs/pair. Token-level hallucination localization.
+
 ### R3.7 Numeric Consistency
 
 Detects numeric inconsistencies between source and response: neighbor-trap numbers (response uses a number from the source's context rather than its target) and fabricated numbers (response introduces numbers absent from the source).
@@ -216,16 +225,31 @@ Detects numeric inconsistencies between source and response: neighbor-trap numbe
 
 **Evaluation on financiero_venra (2,282 pairs):** numeric_neighbor_trap detection 91.5% (up from 55.4% without R3.7). Full tribunal F1 0.9824, recall 0.9654. ~30 µs/pair. 100% stdlib.
 
-Localizes hallucination at the token level by computing per-token self-information using a character n-gram language model built from the source.
+### R3.8 Logical Reasoning
+
+Detects logical inconsistencies: contradiction, causal inversion, temporal inconsistency, and circular reasoning.
 
 | Component | Function |
 |-----------|----------|
-| **N-gram LM** | 3-gram to 6-gram model from source |
-| **Per-token surprisal** | I(token) = −log₂ P(token | context) |
-| **Threshold** | > 8 bits → marked anomalous |
-| **Aggregate** | > 15% anomalous tokens → penalty |
+| **Contradiction detection** | Direct logical contradiction between source and response |
+| **Causal inversion** | Cause↔effect swap detection |
+| **Temporal inconsistency** | Chronological ordering violations |
+| **Circular reasoning** | Self-referential logical loops |
 
-**Penalty:** 0.55 when anomalous. ~50 µs/pair. Token-level hallucination localization.
+**Penalty:** 0.55 multiplicative when fired. ~40 µs/pair. 100% stdlib. Closes limitation 3.3 (stealth hallucinations).
+
+### R3.9 Synonym Rescue
+
+Post-veredict rescue module using WordNet synonym expansion. Only activates in zone B (0.15–0.56), asymmetrically expands response tokens toward source tokens. Caps bonus at +0.05 to prevent zone overstepping.
+
+| Component | Function |
+|-----------|----------|
+| **WordNet expansion** | Nouns, verbs, adjectives >3 chars, first synset only |
+| **Jaccard guard** | Only fires if Jaccard < 0.30 |
+| **Asymmetric** | B→A only (never collapses A→B) |
+| **Bonus cap** | +0.05 maximum, weighted 0.5 |
+
+**Result:** 0 regressions on full benchmark. 5.13% synonym coverage improvement. Closes limitation 3.22 (paraphrase). ~200 µs/pair (lazy-loaded NLTK).
 
 ### Structural Zones
 
@@ -272,6 +296,7 @@ Localizes hallucination at the token level by computing per-token self-informati
 | r3_6_surprisal | 54.48% | 0.00% | +54.48% |
 | r3_7_numeric | 15.20% | 0.00% | +15.20% |
 | r3_8_logical | 4.50% | 0.00% | +4.50% |
+| r3_9_synonym | N/A (post-veredict) | N/A | N/A |
 
 **Latency:** ~6 ms/pair (HaluEval), ~20 ms/pair (MedHallu, longer texts). Single CPU, AMD Ryzen 5 5600X, Python 3.13.
 
@@ -443,7 +468,7 @@ The entire SAS-API system is protected by a **6-level nested SHA-256 hash chain*
 | Level | File | Description |
 |-------|------|-------------|
 | L1 | `hashes_individuales.txt` | SHA-256 of every `.py` file (123 files) |
-| L2 | `core_modules_concatenated` | SHA-256 of the 13 core modules concatenated |
+| L2 | `core_modules_concatenated` | SHA-256 of the 16 core modules concatenated |
 | L3 | `app/main.py` | SHA-256 of the API entry point |
 | L4 | `requirements.txt` | SHA-256 of dependencies |
 | L5 | `docker-compose.yml` | SHA-256 of deployment config |
@@ -505,7 +530,7 @@ The R0 audit validates the research pipeline infrastructure and baseline stabili
 | `sample_strat_4800` | 4,800 | 200 | 3,600 / 1,200 | 0.743 | 0.741 |
 | `sample_strat_12000` | 12,000 | 500 | 9,000 / 3,000 | 0.742 | 0.740 |
 
-> **Note:** These R0 results use clean-self controls (source = A_clean, response = A_clean), which can inflate performance for dissimilarity-based modules. They validate infrastructure and baseline stability, not production-grade hallucination detection. The current production engine is the multimetric tribunal (v1.4.1), which uses a fundamentally different architecture.
+> **Note:** These R0 results use clean-self controls (source = A_clean, response = A_clean), which can inflate performance for dissimilarity-based modules. They validate infrastructure and baseline stability, not production-grade hallucination detection. The current production engine is the multimetric tribunal (v1.4.2), which uses a fundamentally different architecture.
 
 ### R1-D — Structural Evaluation over Declarative Corpus
 
@@ -596,9 +621,10 @@ SAS is open source under **GPL-3.0 + Durante Invariance License**. The following
 
 | Publication | DOI / Link | Status |
 |---|---|---|
-| **SAS v6 — Structural Auditing with R3.1 Differential Guard** | Qeios (DOI 10.32388/T420IV) | Round 4, Clarity 5/5 |
+| **SAS v13 (Qeios)** | [10.32388/T420IV](https://www.qeios.com/read/T420IV) | ✅ Published — cross-benchmark N1 audit, R3.9, 22/22 limitations |
+| **SAS v9 — Structural Auditing with R3.1–R3.9** | [10.5281/zenodo.19702379](https://doi.org/10.5281/zenodo.19702379) | ✅ Published — previous version |
 | **SAP Paper — Structural Autoprotection** | [10.5281/zenodo.21925439](https://zenodo.org/records/21925439) | Published |
-| **SAS Multimetric Tribunal — Full Artifacts** | [papers/v6/](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal/tree/main/papers/v6) | 26-file supplement with SHA-256 manifest |
+| **SAS Multimetric Tribunal — Full Artifacts** | [papers/v13/](https://github.com/Leesintheblindmonk1999/sas-multimetric-tribunal/tree/main/papers/v13) | Supplement with SHA-256 manifest |
 
 ---
 
@@ -634,13 +660,13 @@ If you use SAS or the multimetric tribunal in academic work, please cite:
   doi = {10.5281/zenodo.23917127},
   year = {2026},
   publisher = {Zenodo},
-  note = {Regulatory submission v1.4.1. Previous version: 10.5281/zenodo.19702379}
+  note = {Regulatory submission v1.4.2. Previous version: 10.5281/zenodo.19702379}
 }
 
 @software{durante2026tribunal,
   author = {Gonzalo Emir Durante},
-  title = {SAS Multimetric Tribunal v1.4.1},
-  note = {DOI 10.32388/T420IV (Qeios)},
+  title = {SAS Multimetric Tribunal v1.4.2},
+  note = {DOI 10.32388/T420IV (Qeios) — 16 modules, R3.1–R3.9, 22/22 limitations},
   year = {2026}
 }
 ```
