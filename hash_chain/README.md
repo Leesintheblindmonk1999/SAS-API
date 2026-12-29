@@ -54,15 +54,15 @@ Level 6 — chain.txt (self-hash)
   Self-referential: any modification invalidates the hash.
 
 ======================================================================
-HASHES (2026-12-28, commit e6d19d3 — rebuilt)
+HASHES (2026-12-29 — rebuilt)
 ======================================================================
 
-  da3010dd153d8ad798fef115c021527b325eb868f42f4ef5d24e847d596c184e  hashes_individuales.txt
+  934d1c8b794c8cfaf92a370e5689fa293bed27d203a367e89656e94e59dec5bd  hashes_individuales.txt
   fa18c44f570baacc876f7b45ecf85069ebcc818a150648cc4b6442a4d4a4169c  core_modules_concatenated
-  b6290c5b49c35305d39ce8cfd689b6d377e091e85eccecaa385610f9a1ea36ce  app/main.py
+  f7df6adff6733d750af98f3921c89ccd69958fd23b80bee6f031f1d78d1b8517  app/main.py
   3f0fe473610f461e052876bb46b9f7ae51cd0d3da08b206de07dbc3f5468cf87  requirements.txt
-  748ed05910c1a6ccb12b985c1b1b115e9e9077e25b6732439c3c4ce8ceaed478  docker-compose.yml
-  d2ac1fa7247641b59ef6be74a694b9a003537ea2f95f4992dc4b559b4429b4b6  chain.txt (self-hash)
+  1324758fa91afbd5044f711105e58810489d63264def0a33157761915b636a5d  docker-compose.yml
+  bf3ceb2f8235d0f9d93927c1a35a0adb71c94d5732db185168ba6f29d1c14b52  chain.txt (self-hash)
 
 ======================================================================
 OPEN TIMESTAMPS (Bitcoin-anchored)
